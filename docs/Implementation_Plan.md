@@ -280,7 +280,7 @@ flowchart TD
 ### Module 5: Pull Request Review Governance & Controlled Merge Service
 *Objective: Enforce approval counts, author exclusion, freshness checks, and coordinate controlled merge execution.*
 
-- **Step 5.1: PR Eligibility Evaluation Engine**
+- **Step 5.1: PR Eligibility Evaluation Engine [COMPLETED]**
   - Fetch PR reviews via GitHub REST API.
   - Filter reviews:
     - Exclude PR author's approval (FR-08).
