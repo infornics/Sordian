@@ -320,19 +320,19 @@ flowchart TD
 ### Module 7: Next.js Modern Admin & Governance Dashboard
 *Objective: Build a high-aesthetic, responsive, real-time dashboard for administrators and developers.*
 
-- **Step 7.1: Design System & Shared Layout**
+- **Step 7.1: Design System & Shared Layout [COMPLETED]**
   - Setup Tailwind CSS + `shadcn/ui` with dark mode support and curated palette.
   - Build navigation shell: Installation selector, repository sidebar, system health indicators.
-- **Step 7.2: Repository & Write-Path Setup Wizard**
+- **Step 7.2: Repository & Write-Path Setup Wizard [COMPLETED]**
   - List all enrolled repositories with clear Git remote instructions:
     ```bash
     # Direct fetch/clone to GitHub, push through Sordian:
     git remote set-url --push origin https://sordian.internal.org/git/acme-corp/core-api.git
     ```
-- **Step 7.3: Visual Policy Editor**
+- **Step 7.3: Visual Policy Editor [COMPLETED]**
   - Form with instant regex/glob validation for protected branches.
   - Sliders for minimum approvals; toggles for author approval and branch deletion bans.
-- **Step 7.4: Real-Time Audit Log & Push Inspector**
+- **Step 7.4: Real-Time Audit Log & Push Inspector [COMPLETED]**
   - Data table with filtering by actor, repository, decision (`ACCEPTED`, `REJECTED`, `RECONCILED`), and date.
   - Detailed modal showing correlation ID, ref changes (`old_oid` -> `new_oid`), and exact policy failure diagnostics.
 - **Verification Gate (Gravitas) [COMPLETED]:**
