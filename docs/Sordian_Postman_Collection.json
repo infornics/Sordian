@@ -202,6 +202,46 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Module 3: GitHub App & Webhooks",
+      "item": [
+        {
+          "name": "Receive GitHub Webhook (HMAC-SHA256 Verified)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-GitHub-Event",
+                "value": "ping"
+              },
+              {
+                "key": "X-GitHub-Delivery",
+                "value": "demo-delivery-001"
+              },
+              {
+                "key": "X-Hub-Signature-256",
+                "value": "sha256=<compute-hmac-sha256-of-body>"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"zen\":\"Keep it logically awesome.\"}"
+            },
+            "url": {
+              "raw": "{{localBaseUrl}}/api/v1/webhooks/github",
+              "host": ["{{localBaseUrl}}"],
+              "path": ["api", "v1", "webhooks", "github"]
+            },
+            "description": "Step 3.2: Verifies X-Hub-Signature-256 using HMAC-SHA256 against sordian.github.app.webhook-secret. Returns 202 Accepted on valid signature or 401 Unauthorized on invalid/missing signature."
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }

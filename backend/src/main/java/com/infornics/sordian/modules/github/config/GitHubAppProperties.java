@@ -11,6 +11,7 @@ public class GitHubAppProperties {
 
     private String appId;
     private String privateKeyPem;
+    private String webhookSecret;
     private String apiBaseUrl = "https://api.github.com";
     private long tokenRefreshBufferSeconds = 300;
 }

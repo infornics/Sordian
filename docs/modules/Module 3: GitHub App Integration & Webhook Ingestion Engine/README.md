@@ -5,5 +5,5 @@ This module handles GitHub App authentication (RS256 JWTs + cached installation 
 ## Documentation Index
 
 1. [01_GitHub_App_Auth_and_Token_Broker.md](./01_GitHub_App_Auth_and_Token_Broker.md) — RS256 JWT generation (`GitHubJwtGenerator`) and installation token caching (`InstallationTokenBroker`).
-2. **Step 3.2 — Secure Webhook Receiver**: *Pending*.
+2. [02_Secure_Webhook_Receiver.md](./02_Secure_Webhook_Receiver.md) — `POST /api/v1/webhooks/github` endpoint and HMAC-SHA256 signature verification.
 3. **Step 3.3 — Idempotent Webhook Dispatcher**: *Pending*.

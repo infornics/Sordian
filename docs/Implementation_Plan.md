@@ -239,7 +239,7 @@ flowchart TD
 - **Step 3.1: GitHub App Authentication & Installation Token Broker [COMPLETED]**
   - Generate RS256 JWTs signed with the GitHub App private key (PKCS#8).
   - Cache short-lived installation access tokens in memory, refreshing 5 minutes before expiration.
-- **Step 3.2: Secure Webhook Receiver**
+- **Step 3.2: Secure Webhook Receiver [COMPLETED]**
   - Implement `/api/v1/webhooks/github` endpoint.
   - Verify `X-Hub-Signature-256` header using HMAC SHA-256 against configured webhook secret. Drop and log invalid signatures immediately.
 - **Step 3.3: Idempotent Webhook Dispatcher**
