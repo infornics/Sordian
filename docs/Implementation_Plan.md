@@ -220,7 +220,7 @@ flowchart TD
   - Create table `push_attempts` (id, repository_id, pusher_id, ref_name, old_oid, new_oid, status, rejection_reason, duration_ms, created_at).
   - Implemented Spring Data JPA entities and repositories in `com.infornics.sordian.modules.governance`.
   - Verified with Flyway migrations and in-memory test database integration test suite.
-- **Step 2.2: Pure Deterministic Policy Evaluator**
+- **Step 2.2: Pure Deterministic Policy Evaluator [COMPLETED]**
   - Implement `PolicyEngine` component:
     - `PolicyDecision evaluatePush(RepositoryPolicy policy, RefUpdateRequest request)`
     - Pattern matching against protected branch globs (e.g., `main`, `master`, `release/*`).
