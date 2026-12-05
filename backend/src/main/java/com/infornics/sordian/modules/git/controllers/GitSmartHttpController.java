@@ -272,16 +272,25 @@ public class GitSmartHttpController {
     private void writeStatusLine(OutputStream out, String text, boolean sideband) throws IOException {
         byte[] payload = text.getBytes(StandardCharsets.UTF_8);
         if (sideband) {
-            // In side-band framing, channel 1 (0x01) is primary pack data/report status
-            // Total length = 4 (hex prefix) + 1 (band byte) + payload length
-            int len = 4 + 1 + payload.length;
+            byte[] innerPkt = toPktLineBytes(text);
+            int len = 4 + 1 + innerPkt.length;
             String hexLen = String.format("%04x", len);
             out.write(hexLen.getBytes(StandardCharsets.UTF_8));
             out.write(1); // Band #1
-            out.write(payload);
+            out.write(innerPkt);
         } else {
             writePktLine(out, text);
         }
+    }
+
+    private byte[] toPktLineBytes(String text) {
+        byte[] payload = text.getBytes(StandardCharsets.UTF_8);
+        int len = 4 + payload.length;
+        String hexLen = String.format("%04x", len);
+        byte[] result = new byte[len];
+        System.arraycopy(hexLen.getBytes(StandardCharsets.UTF_8), 0, result, 0, 4);
+        System.arraycopy(payload, 0, result, 4, payload.length);
+        return result;
     }
 
     private void writePktLine(OutputStream out, String text) throws IOException {
