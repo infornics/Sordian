@@ -242,7 +242,7 @@ flowchart TD
 - **Step 3.2: Secure Webhook Receiver [COMPLETED]**
   - Implement `/api/v1/webhooks/github` endpoint.
   - Verify `X-Hub-Signature-256` header using HMAC SHA-256 against configured webhook secret. Drop and log invalid signatures immediately.
-- **Step 3.3: Idempotent Webhook Dispatcher**
+- **Step 3.3: Idempotent Webhook Dispatcher [COMPLETED]**
   - Record incoming `X-GitHub-Delivery` GUID in `webhook_deliveries` table.
   - Ignore duplicate deliveries with HTTP 200 acknowledgment.
   - Handle core events:

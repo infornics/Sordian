@@ -1,6 +1,8 @@
 package com.infornics.sordian.modules.github.controllers;
 
 import com.infornics.sordian.modules.github.config.GitHubAppProperties;
+import com.infornics.sordian.modules.github.services.WebhookDispatcherService;
+import com.infornics.sordian.modules.github.services.WebhookDispatcherService.DispatchResult;
 import com.infornics.sordian.modules.github.services.WebhookSignatureVerifier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,7 @@ public class GitHubWebhookController {
 
     private final GitHubAppProperties properties;
     private final WebhookSignatureVerifier signatureVerifier;
+    private final WebhookDispatcherService dispatcherService;
 
     @PostMapping
     public ResponseEntity<String> handleWebhook(
@@ -40,7 +43,10 @@ public class GitHubWebhookController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid webhook signature");
         }
 
-        log.info("Accepted GitHub webhook (event={}, delivery={})", eventType, deliveryId);
+        DispatchResult result = dispatcherService.dispatch(deliveryId, eventType, payload);
+        if (result == DispatchResult.DUPLICATE) {
+            return ResponseEntity.ok("Duplicate delivery ignored");
+        }
         return ResponseEntity.accepted().body("Webhook accepted");
     }
 }
