@@ -1,0 +1,9 @@
+# Module 3: GitHub App Integration & Webhook Ingestion Engine
+
+This module handles GitHub App authentication (RS256 JWTs + cached installation access tokens), secure webhook ingestion, and idempotent webhook dispatching.
+
+## Documentation Index
+
+1. [01_GitHub_App_Auth_and_Token_Broker.md](./01_GitHub_App_Auth_and_Token_Broker.md) — RS256 JWT generation (`GitHubJwtGenerator`) and installation token caching (`InstallationTokenBroker`).
+2. **Step 3.2 — Secure Webhook Receiver**: *Pending*.
+3. **Step 3.3 — Idempotent Webhook Dispatcher**: *Pending*.

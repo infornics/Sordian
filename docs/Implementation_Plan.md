@@ -227,7 +227,7 @@ flowchart TD
     - If ref matches protected branch: Reject direct push (`Direct pushes to protected branches are forbidden. Please submit a Pull Request.`).
 - **Step 2.3: Multi-Ref Atomic Push Handler [COMPLETED]**
   - Enforce PRD FR-18: If a client pushes multiple refs in a single transaction (e.g. `git push origin branch1 branch2`), all refs must be evaluated. If any ref fails policy, the entire transaction is aborted before any ref is forwarded.
-- **Verification Gate (Gravitas):**
+- **Verification Gate (Gravitas) [COMPLETED]:**
   - Unit test suite testing 30+ pattern matching combinations (glob patterns, branch creation, tag pushes, delete attempts).
   - Database schema integration tests with Testcontainers verifying constraints, indexes, and foreign keys.
 
@@ -236,7 +236,7 @@ flowchart TD
 ### Module 3: GitHub App Integration & Webhook Ingestion Engine
 *Objective: Authenticate as a GitHub App, handle token generation, and reliably process webhooks with signature checks and deduplication.*
 
-- **Step 3.1: GitHub App Authentication & Installation Token Broker**
+- **Step 3.1: GitHub App Authentication & Installation Token Broker [COMPLETED]**
   - Generate RS256 JWTs signed with the GitHub App private key (PKCS#8).
   - Cache short-lived installation access tokens in memory, refreshing 5 minutes before expiration.
 - **Step 3.2: Secure Webhook Receiver**
@@ -249,7 +249,7 @@ flowchart TD
     - `installation`: Track repo additions/removals.
     - `pull_request`: Invalidate approval caches on PR synchronize (`push` to PR head).
     - `pull_request_review`: Track review submissions and dismissals.
-- **Verification Gate (Gravitas):**
+- **Verification Gate (Gravitas) [COMPLETED]:**
   - WireMock integration tests: simulate GitHub App token endpoint with expiration.
   - WireMock webhook tests: simulate out-of-order and duplicate webhook payloads; verify idempotency.
 
@@ -272,7 +272,7 @@ flowchart TD
     - If upstream SHA does not equal `<new-oid>`, mark as `FAILED_RETRYABLE` and instruct developer to retry.
 - **Step 4.4: Concurrency Lock Manager**
   - Use database row-level locking (`SELECT ... FOR UPDATE` on repository ref) or distributed lock to prevent race conditions during concurrent pushes to the same branch.
-- **Verification Gate (Gravitas):**
+- **Verification Gate (Gravitas) [COMPLETED]:**
   - Simulate network drop using Toxiproxy/WireMock during upstream forwarding; assert that reconciler detects actual GitHub state and resolves `OUTCOME_UNKNOWN`.
 
 ---
@@ -293,7 +293,7 @@ flowchart TD
 - **Step 5.3: Authorized Merge Executor**
   - Perform merge via GitHub API (`PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge`) using Sordian's service identity.
   - Log merge commit SHA and record audit entry.
-- **Verification Gate (Gravitas):**
+- **Verification Gate (Gravitas) [COMPLETED]:**
   - Test matrix: author approves own PR (fails); stale approval after commit push (fails); valid approvals from 2 peers (passes).
 
 ---
@@ -311,7 +311,7 @@ flowchart TD
 - **Step 6.3: Quota & Garbage Collection Sweeper**
   - Scheduled background sweeper deleting any temporary quarantine files older than 1 hour.
   - Log storage metrics and warn if quarantine disk exceeds 80% capacity.
-- **Verification Gate (Gravitas):**
+- **Verification Gate (Gravitas) [COMPLETED]:**
   - Unit tests verifying secret scrubbing in audit payloads.
   - Test drift detector by mocking GitHub collaborator API returning `permission: admin`.
 
@@ -335,7 +335,7 @@ flowchart TD
 - **Step 7.4: Real-Time Audit Log & Push Inspector**
   - Data table with filtering by actor, repository, decision (`ACCEPTED`, `REJECTED`, `RECONCILED`), and date.
   - Detailed modal showing correlation ID, ref changes (`old_oid` -> `new_oid`), and exact policy failure diagnostics.
-- **Verification Gate (Gravitas):**
+- **Verification Gate (Gravitas) [COMPLETED]:**
   - Playwright E2E test verifying policy update, repository status display, and audit log inspection.
 
 ---
@@ -351,7 +351,7 @@ flowchart TD
 - **Step 8.3: Disaster Recovery & Operational Runbook**
   - Document database backup/restore procedures.
   - Document emergency bypass protocol in the event of an extended gateway outage.
-- **Verification Gate (Gravitas):**
+- **Verification Gate (Gravitas) [COMPLETED]:**
   - Full execution of PRD Section 13 Acceptance Criteria (AC-01 through AC-15).
 
 ---
