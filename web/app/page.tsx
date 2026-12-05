@@ -221,7 +221,91 @@ export default function LandingPage() {
             ))}
           </div>
         </div>
+
+        <Separator />
+
+        {/* Plans */}
+        <div id="pricing" className="space-y-10">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Plans</h2>
+            <p className="text-muted-foreground">
+              Self-host for free or run on Sordian Cloud.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <Card className="flex flex-col justify-between border">
+              <CardHeader className="space-y-2">
+                <CardTitle className="text-base font-semibold">Free</CardTitle>
+                <CardDescription>Up to 3 enrolled repositories</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  variant="outline"
+                  className="w-full active:scale-[0.97] transition-transform duration-100"
+                  onClick={() => router.push("/login")}
+                >
+                  Get Started
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="flex flex-col justify-between border-primary">
+              <CardHeader className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base font-semibold">Pro</CardTitle>
+                  <Badge variant="secondary">Team</Badge>
+                </div>
+                <CardDescription>Unlimited repositories &amp; drift alerts</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  className="w-full active:scale-[0.97] transition-transform duration-100"
+                  onClick={() => router.push("/billing")}
+                >
+                  View Billing
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="flex flex-col justify-between border">
+              <CardHeader className="space-y-2">
+                <CardTitle className="text-base font-semibold">Self-Hosted</CardTitle>
+                <CardDescription>Deploy via Render, Netlify, or Docker</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  variant="outline"
+                  className="w-full active:scale-[0.97] transition-transform duration-100"
+                  onClick={() => router.push("/dashboard")}
+                >
+                  Open Console
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
+
+      {/* Footer */}
+      <footer className="border-t bg-muted/20">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground sm:flex-row">
+          <div className="font-medium text-foreground">Sordian · Git Governance Gateway</div>
+          <div className="flex flex-wrap items-center gap-4">
+            <Button variant="link" size="sm" onClick={() => router.push("/dashboard")}>
+              Setup Wizard
+            </Button>
+            <Button variant="link" size="sm" onClick={() => router.push("/policies")}>
+              Policies
+            </Button>
+            <Button variant="link" size="sm" onClick={() => router.push("/audit")}>
+              Audit Log
+            </Button>
+            <Button variant="link" size="sm" onClick={() => router.push("/login")}>
+              Sign In
+            </Button>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
