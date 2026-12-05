@@ -6,5 +6,5 @@ This module wires Git push transport to a durable PostgreSQL-backed state machin
 
 1. [01_Durable_State_Machine.md](./01_Durable_State_Machine.md) — `PushAttemptStatus` lifecycle and `PushStateMachineService`.
 2. [02_Upstream_Forwarding_Worker.md](./02_Upstream_Forwarding_Worker.md) — `UpstreamForwardingWorker` with 30s timeout bounds and state machine updates.
-3. **Step 4.3 — Failure & Ambiguous Outcome Reconciler**: *Pending*.
+3. [03_Failure_Reconciler.md](./03_Failure_Reconciler.md) — `PushOutcomeReconciler` for resolving `OUTCOME_UNKNOWN` via GitHub's Git Ref API.
 4. **Step 4.4 — Concurrency Lock Manager**: *Pending*.

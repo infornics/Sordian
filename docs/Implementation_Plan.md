@@ -264,7 +264,7 @@ flowchart TD
 - **Step 4.2: Upstream Forwarding Worker [COMPLETED]**
   - Execute upstream push over authenticated HTTPS directly to GitHub API/Git endpoint using short-lived App installation token.
   - Enforce client timeout bounds (e.g., maximum 30 seconds for validation + forwarding).
-- **Step 4.3: Failure & Ambiguous Outcome Reconciler**
+- **Step 4.3: Failure & Ambiguous Outcome Reconciler [COMPLETED]**
   - If upstream push times out or connection drops mid-flight:
     - Mark status `OUTCOME_UNKNOWN`.
     - Trigger immediate query to GitHub ref API: `GET /repos/{owner}/{repo}/git/ref/heads/{branch}`.
