@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,12 +26,23 @@ const NAV_ITEMS = [
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [authorized, setAuthorized] = useState(false);
   const { selectedInstallation, setSelectedInstallation, fetchDashboardData, error } =
     useGovernanceStore();
 
   useEffect(() => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("sordian_token") : null;
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+    setAuthorized(true);
     void fetchDashboardData();
-  }, [fetchDashboardData]);
+  }, [fetchDashboardData, router]);
+
+  if (!authorized) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6">
