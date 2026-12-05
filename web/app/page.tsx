@@ -130,7 +130,7 @@ export default function LandingPage() {
       <div className="mx-auto max-w-5xl space-y-24 px-6 py-20">
         {/* Hero */}
         <div className="mx-auto max-w-3xl space-y-6 text-center">
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl sm:leading-[1.08]">
+          <h1 className="font-heading text-4xl font-semibold tracking-tight sm:text-6xl sm:leading-[1.08]">
             Control every push before it reaches GitHub.
           </h1>
           <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -198,7 +198,7 @@ export default function LandingPage() {
         {/* Verified Capabilities */}
         <div className="space-y-10">
           <div className="space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
               Implemented &amp; verified capabilities
             </h2>
             <p className="text-muted-foreground">
@@ -227,7 +227,7 @@ export default function LandingPage() {
         {/* Plans */}
         <div id="pricing" className="space-y-10">
           <div className="space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Plans</h2>
+            <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Plans</h2>
             <p className="text-muted-foreground">
               Self-host for free or run on Sordian Cloud.
             </p>
