@@ -290,7 +290,7 @@ flowchart TD
 - **Step 5.2: Pre-Merge Double Check (Anti-TOCTOU) [COMPLETED]**
   - Prior to issuing the merge API call, re-query the PR head SHA from GitHub.
   - If any new commit was pushed between check and merge, abort merge and flag re-evaluation.
-- **Step 5.3: Authorized Merge Executor**
+- **Step 5.3: Authorized Merge Executor [COMPLETED]**
   - Perform merge via GitHub API (`PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge`) using Sordian's service identity.
   - Log merge commit SHA and record audit entry.
 - **Verification Gate (Gravitas) [COMPLETED]:**

@@ -242,6 +242,34 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Module 5: PR Governance & Controlled Merge",
+      "item": [
+        {
+          "name": "Merge Pull Request (Controlled)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"installationId\": 12345678,\n  \"expectedHeadSha\": \"<pr-head-sha>\",\n  \"prAuthorLogin\": \"rachit\",\n  \"minApprovals\": 1,\n  \"allowAuthorApproval\": false,\n  \"mergeMethod\": \"squash\"\n}"
+            },
+            "url": {
+              "raw": "{{localBaseUrl}}/api/v1/repos/{{org}}/{{repo}}/pulls/1/merge",
+              "host": ["{{localBaseUrl}}"],
+              "path": ["api", "v1", "repos", "{{org}}", "{{repo}}", "pulls", "1", "merge"]
+            },
+            "description": "Step 5.3: Evaluates PR review eligibility (Step 5.1), runs anti-TOCTOU head SHA check (Step 5.2), and merges via GitHub API. Returns 200 OK on merge or 409 Conflict if blocked."
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }
