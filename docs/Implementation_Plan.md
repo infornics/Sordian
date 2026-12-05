@@ -261,7 +261,7 @@ flowchart TD
 - **Step 4.1: Durable State Machine Implementation [COMPLETED]**
   - Implement state lifecycle: `RECEIVED` -> `VALIDATING` -> `REJECTED` or `FORWARDING` -> `CONFIRMED` / `OUTCOME_UNKNOWN`.
   - Save ref update state to PostgreSQL before initiating upstream push.
-- **Step 4.2: Upstream Forwarding Worker**
+- **Step 4.2: Upstream Forwarding Worker [COMPLETED]**
   - Execute upstream push over authenticated HTTPS directly to GitHub API/Git endpoint using short-lived App installation token.
   - Enforce client timeout bounds (e.g., maximum 30 seconds for validation + forwarding).
 - **Step 4.3: Failure & Ambiguous Outcome Reconciler**
