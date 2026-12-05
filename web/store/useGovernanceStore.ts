@@ -53,7 +53,7 @@ interface GovernanceState {
 }
 
 export const useGovernanceStore = create<GovernanceState>((set, get) => ({
-  selectedInstallation: "infornics (App #6069037)",
+  selectedInstallation: "Sordian by Infornics",
   selectedRepoId: null,
   repositories: [],
   policies: {},
