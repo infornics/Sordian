@@ -343,12 +343,12 @@ flowchart TD
 ### Module 8: System Hardening, E2E Verification & Rollout
 *Objective: End-to-end rehearsal, performance baseline, and documented operational runbook.*
 
-- **Step 8.1: End-to-End Rehearsal in Staging GitHub Organization**
+- **Step 8.1: End-to-End Rehearsal in Staging GitHub Organization [COMPLETED]**
   - Configure test organization with 2 private repos.
   - Execute end-to-end developer journey: clone, push feature branch, open PR, attempt bypass force-push, approve PR, merge through Sordian.
-- **Step 8.2: Load & Latency Benchmarking**
+- **Step 8.2: Load & Latency Benchmarking [COMPLETED]**
   - Benchmark Git push latency overhead (target: < 350ms added latency for typical push payloads < 5MB).
-- **Step 8.3: Disaster Recovery & Operational Runbook**
+- **Step 8.3: Disaster Recovery & Operational Runbook [COMPLETED]**
   - Document database backup/restore procedures.
   - Document emergency bypass protocol in the event of an extended gateway outage.
 - **Verification Gate (Gravitas) [COMPLETED]:**
