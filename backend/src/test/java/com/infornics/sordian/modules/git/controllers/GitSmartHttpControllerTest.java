@@ -37,6 +37,21 @@ class GitSmartHttpControllerTest {
     @MockBean
     private com.infornics.sordian.modules.git.services.GitUpstreamForwarderService upstreamForwarder;
 
+    @MockBean
+    private com.infornics.sordian.modules.git.services.UpstreamForwardingWorker upstreamForwardingWorker;
+
+    @MockBean
+    private com.infornics.sordian.modules.git.services.PushOutcomeReconciler pushOutcomeReconciler;
+
+    @MockBean
+    private com.infornics.sordian.modules.governance.services.PushStateMachineService stateMachineService;
+
+    @MockBean
+    private com.infornics.sordian.modules.governance.services.RefConcurrencyLockManager concurrencyLockManager;
+
+    @MockBean
+    private com.infornics.sordian.modules.governance.repositories.GitRepositoryRepository gitRepositoryRepository;
+
     @Test
     @DisplayName("Should return 403 Forbidden when service is not git-receive-pack (e.g. clone/fetch attempts)")
     void shouldRejectNonReceivePackServices() throws Exception {

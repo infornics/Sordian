@@ -43,6 +43,11 @@ public class GitSmartHttpController {
     private final com.infornics.sordian.modules.git.services.GitPktLineParser pktLineParser;
     private final com.infornics.sordian.modules.git.services.GitInspectionService inspectionService;
     private final com.infornics.sordian.modules.git.services.GitUpstreamForwarderService upstreamForwarder;
+    private final com.infornics.sordian.modules.git.services.UpstreamForwardingWorker upstreamForwardingWorker;
+    private final com.infornics.sordian.modules.git.services.PushOutcomeReconciler pushOutcomeReconciler;
+    private final com.infornics.sordian.modules.governance.services.PushStateMachineService stateMachineService;
+    private final com.infornics.sordian.modules.governance.services.RefConcurrencyLockManager concurrencyLockManager;
+    private final com.infornics.sordian.modules.governance.repositories.GitRepositoryRepository gitRepositoryRepository;
 
     /**
      * Git Smart HTTP ref advertisement for git-receive-pack.
@@ -167,9 +172,9 @@ public class GitSmartHttpController {
             return;
         }
 
-        // Step 1.4: Forward approved ref updates to upstream GitHub
+        // Step 1.4 & Module 4: Forward approved ref updates to upstream GitHub
         com.infornics.sordian.modules.git.models.UpstreamForwardResult forwardResult =
-                upstreamForwarder.forwardRefs(repoDir, org, repo, commands);
+                forwardWithDurableState(repoDir, org, repo, commands);
 
         if (forwardResult.isSuccess()) {
             writeStatusLine(responseOut, "unpack ok\n", sideband);
@@ -189,6 +194,59 @@ public class GitSmartHttpController {
         }
 
         responseOut.flush();
+    }
+
+    private com.infornics.sordian.modules.git.models.UpstreamForwardResult forwardWithDurableState(
+            File repoDir,
+            String org,
+            String repo,
+            List<com.infornics.sordian.modules.git.models.RefCommand> commands) throws IOException, InterruptedException {
+
+        var repoOpt = gitRepositoryRepository.findByOrganizationSlugAndName(org, repo);
+        if (repoOpt.isEmpty() || commands.isEmpty()) {
+            return upstreamForwarder.forwardRefs(repoDir, org, repo, commands);
+        }
+
+        var repoEntity = repoOpt.get();
+        var primaryCmd = commands.get(0);
+        var refReq = com.infornics.sordian.modules.governance.models.RefUpdateRequest.builder()
+                .oldOid(primaryCmd.getOldOid())
+                .newOid(primaryCmd.getNewOid())
+                .refName(primaryCmd.getRefName())
+                .build();
+
+        var attempt = stateMachineService.recordReceived(repoEntity, "git-http", refReq);
+        stateMachineService.transition(
+                attempt.getId(),
+                com.infornics.sordian.modules.governance.models.PushAttemptStatus.VALIDATING,
+                null,
+                0L);
+
+        long installationId = repoEntity.getOrganization().getGithubInstallationId() != null
+                ? repoEntity.getOrganization().getGithubInstallationId()
+                : 0L;
+
+        return concurrencyLockManager.withRefLock(repoEntity.getId(), primaryCmd.getRefName(), () -> {
+            var result = upstreamForwardingWorker.forwardWithTimeout(
+                    attempt.getId(),
+                    installationId,
+                    repoDir,
+                    org,
+                    repo,
+                    commands,
+                    com.infornics.sordian.modules.git.services.UpstreamForwardingWorker.DEFAULT_TIMEOUT);
+
+            if (!result.isSuccess()) {
+                pushOutcomeReconciler.reconcile(
+                        attempt.getId(),
+                        installationId,
+                        org,
+                        repo,
+                        primaryCmd.getRefName(),
+                        primaryCmd.getNewOid());
+            }
+            return result;
+        });
     }
 
     private void sendGitRejection(
