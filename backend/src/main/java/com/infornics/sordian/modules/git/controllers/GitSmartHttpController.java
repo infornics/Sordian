@@ -266,6 +266,9 @@ public class GitSmartHttpController {
         }
 
         // 3. Flush packet to conclude report-status
+        if (sideband) {
+            out.write("0009\u00010000".getBytes(StandardCharsets.ISO_8859_1));
+        }
         writePktFlush(out);
     }
 
