@@ -1,18 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#09090B"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181B"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#A1A1AA"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#27272A" stroke-width="1.5"/>
+
+  <!-- Upper interlocking ribbon -->
   <path
-    d="M32 10L50 18V31C50 42.5 42.2 51.6 32 54.5C21.8 51.6 14 42.5 14 31V18L32 10Z"
-    stroke="#F59E0B"
-    stroke-width="3"
-    stroke-linejoin="round"
+    d="M44 17H26C21.0294 17 17 21.0294 17 26C17 30.9706 21.0294 35 26 35H36C37.6569 35 39 33.6569 39 32C39 30.3431 37.6569 29 36 29H26C24.3431 29 23 27.6569 23 26C23 24.3431 24.3431 23 26 23H44C45.6569 23 47 21.6569 47 20C47 18.3431 45.6569 17 44 17Z"
+    fill="url(#amber)"
   />
-  <circle cx="25" cy="25" r="3.5" fill="#F59E0B"/>
-  <circle cx="39" cy="25" r="3.5" fill="#FAFAFA"/>
-  <circle cx="32" cy="40" r="3.5" fill="#F59E0B"/>
+
+  <!-- Lower interlocking ribbon -->
   <path
-    d="M25 28.5V31.5C25 34.5 28 36.5 32 36.5M39 28.5V31.5C39 34.5 36 36.5 32 36.5"
-    stroke="#FAFAFA"
-    stroke-width="2.5"
-    stroke-linecap="round"
+    d="M20 47H38C42.9706 47 47 42.9706 47 38C47 33.0294 42.9706 29 38 29H28C26.3431 29 25 30.3431 25 32C25 33.6569 26.3431 35 28 35H38C39.6569 35 41 36.3431 41 38C41 39.6569 39.6569 41 38 41H20C18.3431 41 17 42.3431 17 44C17 45.6569 18.3431 47 20 47Z"
+    fill="url(#silver)"
   />
 </svg>
