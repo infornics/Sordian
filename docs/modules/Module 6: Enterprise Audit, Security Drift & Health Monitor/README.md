@@ -1,0 +1,9 @@
+# Module 6: Enterprise Audit, Security Drift & Health Monitor
+
+This module provides immutable append-only audit logging with secret scrubbing, GitHub permission drift detection, and quarantine disk garbage collection.
+
+## Documentation Index
+
+1. [01_Audit_Event_Bus.md](./01_Audit_Event_Bus.md) — `audit_events` schema (`V3__audit_events.sql`) and `AuditEventService` secret scrubbing.
+2. **Step 6.2 — Permission Drift Detection Job**: *Pending*.
+3. **Step 6.3 — Quota & Garbage Collection Sweeper**: *Pending*.

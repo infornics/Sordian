@@ -301,7 +301,7 @@ flowchart TD
 ### Module 6: Enterprise Audit, Security Drift & Health Monitor
 *Objective: Build immutable audit logs, administrative alerting, and configuration drift detection.*
 
-- **Step 6.1: Append-Only Audit Event Bus**
+- **Step 6.1: Append-Only Audit Event Bus [COMPLETED]**
   - Create table `audit_events` (id, correlation_id, actor, event_type, repository_id, payload, ip_address, created_at).
   - Mask all secrets, private keys, and authorization headers before persistence.
 - **Step 6.2: Permission Drift Detection Job**
