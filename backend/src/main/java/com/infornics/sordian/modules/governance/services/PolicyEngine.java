@@ -1,5 +1,7 @@
 package com.infornics.sordian.modules.governance.services;
 
+import com.infornics.sordian.modules.governance.models.BatchPolicyDecision;
+import com.infornics.sordian.modules.governance.models.BatchPolicyDecision.RefPolicyResult;
 import com.infornics.sordian.modules.governance.models.PolicyDecision;
 import com.infornics.sordian.modules.governance.models.RefUpdateRequest;
 import com.infornics.sordian.modules.governance.models.RepositoryPolicy;
@@ -58,6 +60,51 @@ public class PolicyEngine {
         }
 
         return PolicyDecision.allow();
+    }
+
+    /**
+     * Atomically evaluates all reference updates in a single push transaction.
+     * Every ref is evaluated; if any ref is rejected, the entire batch is rejected
+     * so that no ref is forwarded upstream.
+     *
+     * @param policy   the repository policy to enforce
+     * @param requests the list of proposed reference updates in the transaction
+     * @return a {@link BatchPolicyDecision} containing per-ref results and overall verdict
+     */
+    public BatchPolicyDecision evaluatePushBatch(RepositoryPolicy policy, List<RefUpdateRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return BatchPolicyDecision.builder()
+                    .allowed(false)
+                    .summaryReason("No reference updates provided.")
+                    .results(List.of())
+                    .build();
+        }
+
+        List<RefPolicyResult> results = requests.stream()
+                .map(req -> RefPolicyResult.builder()
+                        .request(req)
+                        .decision(evaluatePush(policy, req))
+                        .build())
+                .toList();
+
+        long rejectedCount = results.stream()
+                .filter(r -> !r.getDecision().isAllowed())
+                .count();
+
+        if (rejectedCount > 0) {
+            return BatchPolicyDecision.builder()
+                    .allowed(false)
+                    .summaryReason(String.format(
+                            "Atomic push aborted: %d of %d ref(s) failed policy evaluation.",
+                            rejectedCount, results.size()))
+                    .results(results)
+                    .build();
+        }
+
+        return BatchPolicyDecision.builder()
+                .allowed(true)
+                .results(results)
+                .build();
     }
 
     private String findMatchingProtectedPattern(String patternsCsv, String branchName, String fullRefName) {

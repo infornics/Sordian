@@ -2,9 +2,11 @@ package com.infornics.sordian.modules.governance.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.infornics.sordian.modules.governance.models.BatchPolicyDecision;
 import com.infornics.sordian.modules.governance.models.PolicyDecision;
 import com.infornics.sordian.modules.governance.models.RefUpdateRequest;
 import com.infornics.sordian.modules.governance.models.RepositoryPolicy;
+import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -210,5 +212,62 @@ class PolicyEngineTest {
         assertThat(policyEngine.evaluatePush(null, validRequest).isAllowed()).isFalse();
         assertThat(policyEngine.evaluatePush(validPolicy, null).isAllowed()).isFalse();
         assertThat(policyEngine.evaluatePush(validPolicy, RefUpdateRequest.builder().build()).isAllowed()).isFalse();
+    }
+
+    @Test
+    void evaluatePushBatch_allAllowed_returnsAllowed() {
+        RepositoryPolicy policy = RepositoryPolicy.builder().build();
+        List<RefUpdateRequest> requests = List.of(
+                RefUpdateRequest.builder().oldOid(OID_1).newOid(OID_2).refName("refs/heads/feature/a").build(),
+                RefUpdateRequest.builder().oldOid(OID_1).newOid(OID_2).refName("refs/heads/feature/b").build(),
+                RefUpdateRequest.builder().oldOid(RefUpdateRequest.ZERO_OID).newOid(OID_2).refName("refs/tags/v1.0.0").build()
+        );
+
+        BatchPolicyDecision decision = policyEngine.evaluatePushBatch(policy, requests);
+
+        assertThat(decision.isAllowed()).isTrue();
+        assertThat(decision.getResults()).hasSize(3);
+        assertThat(decision.getRejectedResults()).isEmpty();
+    }
+
+    @Test
+    void evaluatePushBatch_oneRejected_abortsEntireTransaction() {
+        RepositoryPolicy policy = RepositoryPolicy.builder().build();
+        List<RefUpdateRequest> requests = List.of(
+                RefUpdateRequest.builder().oldOid(OID_1).newOid(OID_2).refName("refs/heads/feature/a").build(),
+                RefUpdateRequest.builder().oldOid(OID_1).newOid(OID_2).refName("refs/heads/main").build(),
+                RefUpdateRequest.builder().oldOid(OID_1).newOid(OID_2).refName("refs/heads/feature/b").build()
+        );
+
+        BatchPolicyDecision decision = policyEngine.evaluatePushBatch(policy, requests);
+
+        assertThat(decision.isAllowed()).isFalse();
+        assertThat(decision.getSummaryReason()).contains("1 of 3 ref(s) failed");
+        assertThat(decision.getResults()).hasSize(3);
+        assertThat(decision.getRejectedResults()).hasSize(1);
+        assertThat(decision.getRejectedResults().get(0).getRequest().getRefName()).isEqualTo("refs/heads/main");
+    }
+
+    @Test
+    void evaluatePushBatch_multipleRejected_reportsAllFailures() {
+        RepositoryPolicy policy = RepositoryPolicy.builder().allowBranchDeletion(false).build();
+        List<RefUpdateRequest> requests = List.of(
+                RefUpdateRequest.builder().oldOid(OID_1).newOid(OID_2).refName("refs/heads/main").build(),
+                RefUpdateRequest.builder().oldOid(OID_1).newOid(RefUpdateRequest.ZERO_OID).refName("refs/heads/feature/old").build()
+        );
+
+        BatchPolicyDecision decision = policyEngine.evaluatePushBatch(policy, requests);
+
+        assertThat(decision.isAllowed()).isFalse();
+        assertThat(decision.getSummaryReason()).contains("2 of 2 ref(s) failed");
+        assertThat(decision.getRejectedResults()).hasSize(2);
+    }
+
+    @Test
+    void evaluatePushBatch_emptyOrNull_rejected() {
+        RepositoryPolicy policy = RepositoryPolicy.builder().build();
+
+        assertThat(policyEngine.evaluatePushBatch(policy, List.of()).isAllowed()).isFalse();
+        assertThat(policyEngine.evaluatePushBatch(policy, null).isAllowed()).isFalse();
     }
 }
