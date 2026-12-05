@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,21 +8,44 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { useGovernanceStore } from "@/store/useGovernanceStore";
+import { PolicyConfig, useGovernanceStore } from "@/store/useGovernanceStore";
+
+const EMPTY_POLICY: PolicyConfig = {
+  protectedBranchPatterns: "",
+  minApprovals: 1,
+  allowAuthorApproval: false,
+  enforceLinearHistory: true,
+  allowBranchDeletion: false,
+};
 
 export function VisualPolicyEditor() {
-  const { selectedRepoId, policies, updatePolicy } = useGovernanceStore();
-  const current = policies[selectedRepoId];
-  const [draft, setDraft] = useState(current);
+  const { selectedRepoId, policies, savePolicy } = useGovernanceStore();
+  const current = selectedRepoId ? policies[selectedRepoId] : undefined;
+  const [draft, setDraft] = useState<PolicyConfig>(current ?? EMPTY_POLICY);
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setDraft(current ?? EMPTY_POLICY);
+  }, [current, selectedRepoId]);
+
+  if (!selectedRepoId) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Visual Policy Editor</CardTitle>
+          <CardDescription>Select an enrolled repository to configure its policy.</CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
 
   const isValidGlob = draft.protectedBranchPatterns
     .split(",")
     .map((s) => s.trim())
     .every((p) => p.length === 0 || !p.includes(" "));
 
-  const handleSave = () => {
-    updatePolicy(selectedRepoId, draft);
+  const handleSave = async () => {
+    await savePolicy(selectedRepoId, draft);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };

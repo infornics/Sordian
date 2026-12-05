@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { apiClient } from "@/lib/api/client";
+import { API_ENDPOINTS } from "@/lib/api/endpoints";
 
 export interface RepositoryItem {
   id: string;
@@ -32,100 +34,77 @@ export interface AuditLogItem {
 
 interface GovernanceState {
   selectedInstallation: string;
-  selectedRepoId: string;
+  selectedRepoId: string | null;
   repositories: RepositoryItem[];
   policies: Record<string, PolicyConfig>;
   auditLogs: AuditLogItem[];
+  loading: boolean;
+  error: string | null;
   setSelectedInstallation: (installation: string) => void;
   setSelectedRepoId: (repoId: string) => void;
-  updatePolicy: (repoId: string, policy: PolicyConfig) => void;
+  fetchDashboardData: () => Promise<void>;
+  fetchPolicy: (repoId: string) => Promise<void>;
+  savePolicy: (repoId: string, policy: PolicyConfig) => Promise<void>;
 }
 
-const INITIAL_REPOS: RepositoryItem[] = [
-  {
-    id: "repo-1",
-    org: "infornics",
-    name: "test-repo",
-    defaultBranch: "main",
-    isActive: true,
-    driftDetected: false,
-  },
-  {
-    id: "repo-2",
-    org: "infornics",
-    name: "core-api",
-    defaultBranch: "main",
-    isActive: true,
-    driftDetected: true,
-  },
-];
-
-const INITIAL_POLICIES: Record<string, PolicyConfig> = {
-  "repo-1": {
-    protectedBranchPatterns: "main,master,release/*",
-    minApprovals: 1,
-    allowAuthorApproval: false,
-    enforceLinearHistory: true,
-    allowBranchDeletion: false,
-  },
-  "repo-2": {
-    protectedBranchPatterns: "main,production/*",
-    minApprovals: 2,
-    allowAuthorApproval: false,
-    enforceLinearHistory: true,
-    allowBranchDeletion: false,
-  },
-};
-
-const INITIAL_AUDIT_LOGS: AuditLogItem[] = [
-  {
-    id: "aud-1",
-    correlationId: "corr-9f81a2",
-    actor: "rachit",
-    repository: "infornics/test-repo",
-    refName: "refs/heads/test-sordian-push",
-    oldOid: "0000000000000000000000000000000000000000",
-    newOid: "1c80c50a3e1b4f2d89c123456789abcdef012345",
-    decision: "ACCEPTED",
-    reason: "Fast-forward branch creation permitted",
-    createdAt: "2026-12-05T11:49:04Z",
-  },
-  {
-    id: "aud-2",
-    correlationId: "corr-7c44b1",
-    actor: "rachit",
-    repository: "infornics/test-repo",
-    refName: "refs/heads/test-sordian-push",
-    oldOid: "1c80c50a3e1b4f2d89c123456789abcdef012345",
-    newOid: "0000000000000000000000000000000000000000",
-    decision: "REJECTED",
-    reason: "[SORDIAN REJECTED] Branch deletion is denied by default to prevent history reset.",
-    createdAt: "2026-12-05T11:52:51Z",
-  },
-  {
-    id: "aud-3",
-    correlationId: "corr-3a19e8",
-    actor: "ci-bot",
-    repository: "infornics/core-api",
-    refName: "refs/heads/release/v2.0",
-    oldOid: "aaaa1111bbbb2222cccc3333dddd4444eeee5555",
-    newOid: "ffff6666eeee7777dddd8888cccc9999bbbb0000",
-    decision: "RECONCILED",
-    reason: "OUTCOME_UNKNOWN resolved to CONFIRMED via GitHub Ref API",
-    createdAt: "2026-12-05T12:01:10Z",
-  },
-];
-
-export const useGovernanceStore = create<GovernanceState>((set) => ({
+export const useGovernanceStore = create<GovernanceState>((set, get) => ({
   selectedInstallation: "infornics (App #6069037)",
-  selectedRepoId: "repo-1",
-  repositories: INITIAL_REPOS,
-  policies: INITIAL_POLICIES,
-  auditLogs: INITIAL_AUDIT_LOGS,
+  selectedRepoId: null,
+  repositories: [],
+  policies: {},
+  auditLogs: [],
+  loading: false,
+  error: null,
+
   setSelectedInstallation: (selectedInstallation) => set({ selectedInstallation }),
-  setSelectedRepoId: (selectedRepoId) => set({ selectedRepoId }),
-  updatePolicy: (repoId, policy) =>
+
+  setSelectedRepoId: (repoId) => {
+    set({ selectedRepoId: repoId });
+    void get().fetchPolicy(repoId);
+  },
+
+  fetchDashboardData: async () => {
+    set({ loading: true, error: null });
+    try {
+      const [reposRes, logsRes] = await Promise.all([
+        apiClient.get<RepositoryItem[]>(API_ENDPOINTS.REPOSITORIES),
+        apiClient.get<AuditLogItem[]>(API_ENDPOINTS.AUDIT_LOGS),
+      ]);
+      const repositories = reposRes.data;
+      const firstRepoId = repositories[0]?.id ?? null;
+      set({
+        repositories,
+        auditLogs: logsRes.data,
+        selectedRepoId: get().selectedRepoId ?? firstRepoId,
+        loading: false,
+      });
+      const activeId = get().selectedRepoId;
+      if (activeId) {
+        await get().fetchPolicy(activeId);
+      }
+    } catch (err) {
+      set({
+        loading: false,
+        error: err instanceof Error ? err.message : "Failed to load dashboard data",
+      });
+    }
+  },
+
+  fetchPolicy: async (repoId) => {
+    try {
+      const res = await apiClient.get<PolicyConfig>(API_ENDPOINTS.POLICY(repoId));
+      set((state) => ({
+        policies: { ...state.policies, [repoId]: res.data },
+      }));
+    } catch {
+      // No policy configured yet for this repository
+    }
+  },
+
+  savePolicy: async (repoId, policy) => {
+    const res = await apiClient.put<PolicyConfig>(API_ENDPOINTS.POLICY(repoId), policy);
     set((state) => ({
-      policies: { ...state.policies, [repoId]: policy },
-    })),
+      policies: { ...state.policies, [repoId]: res.data },
+    }));
+  },
 }));
