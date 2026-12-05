@@ -16,7 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { useGovernanceStore } from "@/store/useGovernanceStore";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Setup Wizard" },
+  { href: "/dashboard", label: "Setup Wizard" },
   { href: "/policies", label: "Policy Editor" },
   { href: "/audit", label: "Audit Log" },
 ];

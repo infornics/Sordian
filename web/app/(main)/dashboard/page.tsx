@@ -2,6 +2,6 @@
 
 import { RepositorySetupWizard } from "@/features/repositories/components/RepositorySetupWizard";
 
-export default function SetupWizardPage() {
+export default function DashboardPage() {
   return <RepositorySetupWizard />;
 }

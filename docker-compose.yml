@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sordian
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - sordian_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sordian
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      SORDIAN_GITHUB_APP_APP_ID: ${SORDIAN_GITHUB_APP_APP_ID:-}
+      SORDIAN_GITHUB_APP_WEBHOOK_SECRET: ${SORDIAN_GITHUB_APP_WEBHOOK_SECRET:-}
+      SORDIAN_GITHUB_APP_PRIVATE_KEY_PEM: ${SORDIAN_GITHUB_APP_PRIVATE_KEY_PEM:-}
+    depends_on:
+      - postgres
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8080}
+        NEXT_PUBLIC_SORDIAN_GIT_HOST: ${NEXT_PUBLIC_SORDIAN_GIT_HOST:-http://localhost:8080}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  sordian_pgdata:
