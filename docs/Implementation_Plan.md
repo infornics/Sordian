@@ -308,7 +308,7 @@ flowchart TD
   - Run scheduled job (every 15-30 minutes) checking GitHub repository collaborator permissions.
   - Detect if any developer identity has been granted direct GitHub write/admin access bypassing Sordian.
   - Trigger alert flags on dashboard if drift is detected.
-- **Step 6.3: Quota & Garbage Collection Sweeper**
+- **Step 6.3: Quota & Garbage Collection Sweeper [COMPLETED]**
   - Scheduled background sweeper deleting any temporary quarantine files older than 1 hour.
   - Log storage metrics and warn if quarantine disk exceeds 80% capacity.
 - **Verification Gate (Gravitas) [COMPLETED]:**
