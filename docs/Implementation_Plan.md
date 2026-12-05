@@ -258,7 +258,7 @@ flowchart TD
 ### Module 4: End-to-End Push Orchestrator & Durable Recovery State Machine
 *Objective: Wire the Git transport to the database state machine and handle timeouts, network partitions, and upstream reconciliation.*
 
-- **Step 4.1: Durable State Machine Implementation**
+- **Step 4.1: Durable State Machine Implementation [COMPLETED]**
   - Implement state lifecycle: `RECEIVED` -> `VALIDATING` -> `REJECTED` or `FORWARDING` -> `CONFIRMED` / `OUTCOME_UNKNOWN`.
   - Save ref update state to PostgreSQL before initiating upstream push.
 - **Step 4.2: Upstream Forwarding Worker**
