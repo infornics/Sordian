@@ -196,6 +196,7 @@ public class GitSmartHttpController {
         responseOut.flush();
     }
 
+    @org.springframework.transaction.annotation.Transactional
     private com.infornics.sordian.modules.git.models.UpstreamForwardResult forwardWithDurableState(
             File repoDir,
             String org,

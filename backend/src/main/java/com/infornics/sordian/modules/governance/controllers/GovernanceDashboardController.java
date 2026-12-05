@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -66,6 +67,7 @@ public class GovernanceDashboardController {
                 .build();
     }
 
+    @Transactional(readOnly = true)
     @GetMapping("/repositories")
     public List<RepositoryDto> listRepositories() {
         return gitRepositoryRepository.findAll().stream()
@@ -116,6 +118,7 @@ public class GovernanceDashboardController {
         return ResponseEntity.ok(toPolicyDto(saved));
     }
 
+    @Transactional(readOnly = true)
     @GetMapping("/audit-logs")
     public List<AuditLogDto> listAuditLogs() {
         return pushAttemptRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt")).stream()
