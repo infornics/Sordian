@@ -19,6 +19,8 @@ const NAV_ITEMS = [
   { href: "/dashboard", label: "Setup Wizard" },
   { href: "/policies", label: "Policy Editor" },
   { href: "/audit", label: "Audit Log" },
+  { href: "/team", label: "Team & Tokens" },
+  { href: "/billing", label: "Billing" },
 ];
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
