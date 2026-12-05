@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -54,6 +55,7 @@ public class PermissionDriftDetectorService {
         this.restClient = restClient;
     }
 
+    @Transactional(readOnly = true)
     @Scheduled(fixedRateString = "${sordian.drift.check-interval-ms:900000}")
     public void scanAllRepositories() {
         List<Repository> repos = gitRepositoryRepository.findAll();
