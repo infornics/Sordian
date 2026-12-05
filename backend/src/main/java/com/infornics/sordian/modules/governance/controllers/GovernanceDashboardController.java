@@ -1,9 +1,11 @@
 package com.infornics.sordian.modules.governance.controllers;
 
+import com.infornics.sordian.modules.governance.models.Organization;
 import com.infornics.sordian.modules.governance.models.PushAttempt;
 import com.infornics.sordian.modules.governance.models.Repository;
 import com.infornics.sordian.modules.governance.models.RepositoryPolicy;
 import com.infornics.sordian.modules.governance.repositories.GitRepositoryRepository;
+import com.infornics.sordian.modules.governance.repositories.OrganizationRepository;
 import com.infornics.sordian.modules.governance.repositories.PushAttemptRepository;
 import com.infornics.sordian.modules.governance.repositories.RepositoryPolicyRepository;
 import java.util.List;
@@ -17,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,9 +31,40 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class GovernanceDashboardController {
 
+    private final OrganizationRepository organizationRepository;
     private final GitRepositoryRepository gitRepositoryRepository;
     private final RepositoryPolicyRepository repositoryPolicyRepository;
     private final PushAttemptRepository pushAttemptRepository;
+
+    @PostMapping("/repositories")
+    public RepositoryDto enrollRepository(@RequestBody EnrollRepositoryRequest request) {
+        Organization org = organizationRepository.findBySlug(request.getOrg())
+                .orElseGet(() -> organizationRepository.save(Organization.builder()
+                        .id(UUID.randomUUID())
+                        .slug(request.getOrg())
+                        .name(request.getOrg())
+                        .githubInstallationId(request.getGithubInstallationId())
+                        .build()));
+
+        Repository repo = gitRepositoryRepository.save(Repository.builder()
+                .id(UUID.randomUUID())
+                .organization(org)
+                .githubRepoId(request.getGithubRepoId() != null ? request.getGithubRepoId() : System.currentTimeMillis())
+                .name(request.getName())
+                .defaultBranch(request.getDefaultBranch() != null && !request.getDefaultBranch().isBlank()
+                        ? request.getDefaultBranch() : "main")
+                .isActive(true)
+                .build());
+
+        return RepositoryDto.builder()
+                .id(repo.getId().toString())
+                .org(org.getSlug())
+                .name(repo.getName())
+                .defaultBranch(repo.getDefaultBranch())
+                .isActive(repo.isActive())
+                .driftDetected(false)
+                .build();
+    }
 
     @GetMapping("/repositories")
     public List<RepositoryDto> listRepositories() {
@@ -116,6 +150,15 @@ public class GovernanceDashboardController {
                 .enforceLinearHistory(p.isEnforceLinearHistory())
                 .allowBranchDeletion(p.isAllowBranchDeletion())
                 .build();
+    }
+
+    @Data
+    public static class EnrollRepositoryRequest {
+        private String org;
+        private String name;
+        private Long githubRepoId;
+        private Long githubInstallationId;
+        private String defaultBranch;
     }
 
     @Value

@@ -43,6 +43,11 @@ interface GovernanceState {
   setSelectedInstallation: (installation: string) => void;
   setSelectedRepoId: (repoId: string) => void;
   fetchDashboardData: () => Promise<void>;
+  enrollRepository: (payload: {
+    org: string;
+    name: string;
+    githubInstallationId?: number;
+  }) => Promise<void>;
   fetchPolicy: (repoId: string) => Promise<void>;
   savePolicy: (repoId: string, policy: PolicyConfig) => Promise<void>;
 }
@@ -88,6 +93,14 @@ export const useGovernanceStore = create<GovernanceState>((set, get) => ({
         error: err instanceof Error ? err.message : "Failed to load dashboard data",
       });
     }
+  },
+
+  enrollRepository: async (payload) => {
+    const res = await apiClient.post<RepositoryItem>(API_ENDPOINTS.REPOSITORIES, payload);
+    set((state) => ({
+      repositories: [...state.repositories, res.data],
+      selectedRepoId: res.data.id,
+    }));
   },
 
   fetchPolicy: async (repoId) => {
