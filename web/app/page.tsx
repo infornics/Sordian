@@ -236,9 +236,15 @@ export default function LandingPage() {
             <Card className="flex flex-col justify-between border">
               <CardHeader className="space-y-2">
                 <CardTitle className="text-base font-semibold">Free</CardTitle>
-                <CardDescription>Up to 3 enrolled repositories</CardDescription>
+                <CardDescription>For individual developers &amp; small teams</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <div>Up to 3 enrolled repositories</div>
+                  <div>Protected branch glob rules</div>
+                  <div>Branch deletion &amp; force-push blocking</div>
+                  <div>GitHub &amp; Google OAuth sign-in</div>
+                </div>
                 <Button
                   variant="outline"
                   className="w-full active:scale-[0.97] transition-transform duration-100"
@@ -255,9 +261,15 @@ export default function LandingPage() {
                   <CardTitle className="text-base font-semibold">Pro</CardTitle>
                   <Badge variant="secondary">Team</Badge>
                 </div>
-                <CardDescription>Unlimited repositories &amp; drift alerts</CardDescription>
+                <CardDescription>For growing engineering organizations</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <div>Unlimited enrolled repositories</div>
+                  <div>Anti-TOCTOU PR merge governance</div>
+                  <div>Scheduled permission drift detection</div>
+                  <div>Secret-scrubbed audit event log</div>
+                </div>
                 <Button
                   className="w-full active:scale-[0.97] transition-transform duration-100"
                   onClick={() => router.push("/billing")}
@@ -270,9 +282,15 @@ export default function LandingPage() {
             <Card className="flex flex-col justify-between border">
               <CardHeader className="space-y-2">
                 <CardTitle className="text-base font-semibold">Self-Hosted</CardTitle>
-                <CardDescription>Deploy via Render, Netlify, or Docker</CardDescription>
+                <CardDescription>Full control on your own infrastructure</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <div>Deploy on Render, Netlify, EC2, or VPS</div>
+                  <div>Bring your own PostgreSQL / Supabase</div>
+                  <div>Docker &amp; Docker Compose ready</div>
+                  <div>Full source &amp; Flyway migrations</div>
+                </div>
                 <Button
                   variant="outline"
                   className="w-full active:scale-[0.97] transition-transform duration-100"
