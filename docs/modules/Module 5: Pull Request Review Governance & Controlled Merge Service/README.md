@@ -5,5 +5,5 @@ This module enforces Pull Request approval rules (author exclusion, freshness, a
 ## Documentation Index
 
 1. [01_PR_Eligibility_Evaluation.md](./01_PR_Eligibility_Evaluation.md) — `PrEligibilityService` review filtering and approval counting.
-2. **Step 5.2 — Pre-Merge Double Check (Anti-TOCTOU)**: *Pending*.
+2. [02_Pre_Merge_Anti_TOCTOU.md](./02_Pre_Merge_Anti_TOCTOU.md) — `PrPreMergeCheckService` anti-TOCTOU head SHA verification.
 3. **Step 5.3 — Authorized Merge Executor**: *Pending*.

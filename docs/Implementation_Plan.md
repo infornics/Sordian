@@ -287,7 +287,7 @@ flowchart TD
     - Only consider the latest review state per user (`APPROVED`, `CHANGES_REQUESTED`, `DISMISSED`).
     - Exclude stale reviews: if review commit SHA does not match PR head commit SHA, mark approval as stale.
   - Evaluate total valid approvals against `min_approvals`.
-- **Step 5.2: Pre-Merge Double Check (Anti-TOCTOU)**
+- **Step 5.2: Pre-Merge Double Check (Anti-TOCTOU) [COMPLETED]**
   - Prior to issuing the merge API call, re-query the PR head SHA from GitHub.
   - If any new commit was pushed between check and merge, abort merge and flag re-evaluation.
 - **Step 5.3: Authorized Merge Executor**
