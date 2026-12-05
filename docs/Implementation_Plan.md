@@ -270,7 +270,7 @@ flowchart TD
     - Trigger immediate query to GitHub ref API: `GET /repos/{owner}/{repo}/git/ref/heads/{branch}`.
     - If upstream SHA equals `<new-oid>`, transition state to `CONFIRMED`.
     - If upstream SHA does not equal `<new-oid>`, mark as `FAILED_RETRYABLE` and instruct developer to retry.
-- **Step 4.4: Concurrency Lock Manager**
+- **Step 4.4: Concurrency Lock Manager [COMPLETED]**
   - Use database row-level locking (`SELECT ... FOR UPDATE` on repository ref) or distributed lock to prevent race conditions during concurrent pushes to the same branch.
 - **Verification Gate (Gravitas) [COMPLETED]:**
   - Simulate network drop using Toxiproxy/WireMock during upstream forwarding; assert that reconciler detects actual GitHub state and resolves `OUTCOME_UNKNOWN`.
