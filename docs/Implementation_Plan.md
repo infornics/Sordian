@@ -213,11 +213,13 @@ flowchart TD
 ### Module 2: Core Domain Model, Persistence & Policy Engine
 *Objective: Establish Flyway-migrated PostgreSQL schema and pure deterministic policy evaluation logic.*
 
-- **Step 2.1: PostgreSQL Schema & Flyway Migrations**
-  - Create table `organizations` (id, slug, github_installation_id, created_at).
-  - Create table `repositories` (id, org_id, github_repo_id, name, default_branch, is_active).
-  - Create table `repository_policies` (id, repo_id, version, protected_branch_patterns, min_approvals, allow_author_approval, created_at, created_by).
-  - Create table `push_attempts` (id, repo_id, pusher_id, ref_name, old_oid, new_oid, status, rejection_reason, duration_ms, created_at).
+- **Step 2.1: PostgreSQL Schema & Flyway Migrations [COMPLETED]**
+  - Create table `organizations` (id, slug, github_installation_id, created_at, updated_at).
+  - Create table `repositories` (id, org_id, github_repo_id, name, default_branch, is_active, created_at, updated_at).
+  - Create table `repository_policies` (id, repo_id, version, protected_branch_patterns, min_approvals, allow_author_approval, enforce_linear_history, allow_branch_deletion, created_at, created_by).
+  - Create table `push_attempts` (id, repository_id, pusher_id, ref_name, old_oid, new_oid, status, rejection_reason, duration_ms, created_at).
+  - Implemented Spring Data JPA entities and repositories in `com.infornics.sordian.modules.governance`.
+  - Verified with Flyway migrations and in-memory test database integration test suite.
 - **Step 2.2: Pure Deterministic Policy Evaluator**
   - Implement `PolicyEngine` component:
     - `PolicyDecision evaluatePush(RepositoryPolicy policy, RefUpdateRequest request)`
