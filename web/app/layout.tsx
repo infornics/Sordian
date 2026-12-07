@@ -15,7 +15,14 @@ export const metadata: Metadata = {
     default: "Sordian",
     template: "%s | Sordian",
   },
-  description: "",
+  description: "Sordian checks pushes and pull request merges on private GitHub organization repositories against your rules. GitHub stays the canonical repository.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Sordian",
+    description: "Block protected-branch pushes, history rewrites and unapproved merges.",
+    url: "/",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
