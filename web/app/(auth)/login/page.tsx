@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { brandIcons } from "@/public/icons";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -77,17 +79,19 @@ export default function LoginPage() {
           <button
             type="button"
             className="btn pri"
-            style={{ width: "100%" }}
+            style={{ width: "100%", gap: "10px" }}
             onClick={() => handleOAuth("GITHUB")}
           >
+            <Image src={brandIcons.gitHubLogo} alt="GitHub" width={18} height={18} />
             Continue with GitHub
           </button>
           <button
             type="button"
             className="btn"
-            style={{ width: "100%" }}
+            style={{ width: "100%", gap: "10px" }}
             onClick={() => handleOAuth("GOOGLE")}
           >
+            <Image src={brandIcons.googleLogo} alt="Google" width={18} height={18} />
             Continue with Google
           </button>
         </div>
