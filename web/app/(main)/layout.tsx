@@ -51,7 +51,10 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-2xl">Sordian Governance Gateway</CardTitle>
             <div className="flex items-center gap-3">
-              <Badge variant={error ? "destructive" : "secondary"}>
+              <Badge
+                variant={error ? "destructive" : "outline"}
+                className={error ? "" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"}
+              >
                 {error ? "Backend Unreachable" : "Gateway Healthy"}
               </Badge>
               <Select

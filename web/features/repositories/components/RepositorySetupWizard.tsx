@@ -143,7 +143,7 @@ export function RepositorySetupWizard() {
                 value={`git remote set-url --push origin ${env.sordianGitHost}/${selectedRepo.org}/${selectedRepo.name}.git`}
                 className="font-mono text-xs"
               />
-              <Button onClick={handleCopy} variant="secondary">
+              <Button onClick={handleCopy} variant="outline">
                 {copiedId === selectedRepo.id ? "Copied" : "Copy"}
               </Button>
             </div>
