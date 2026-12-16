@@ -2,9 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,36 +9,89 @@ export default function LoginPage() {
 
   const handleOAuth = (provider: "GITHUB" | "GOOGLE") => {
     setError(null);
-    // OAuth redirect entry point (configured per environment)
     router.push(`/dashboard?provider=${provider.toLowerCase()}`);
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-2 text-center">
-          <Badge variant="secondary" className="mx-auto w-fit">
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "24px",
+        background: "var(--bg)",
+        color: "var(--fg)",
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "420px",
+          background: "var(--surface)",
+          border: "1px solid var(--line)",
+          borderRadius: "20px",
+          padding: "32px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "20px",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px", textAlign: "center" }}>
+          <span
+            style={{
+              alignSelf: "center",
+              fontSize: "0.75rem",
+              fontWeight: 500,
+              padding: "4px 10px",
+              borderRadius: "999px",
+              border: "1px solid var(--line)",
+              color: "var(--fg2)",
+            }}
+          >
             OAuth-Only Access
-          </Badge>
-          <CardTitle className="text-2xl">Sign in to Sordian</CardTitle>
-          <CardDescription>
+          </span>
+          <h1 style={{ fontSize: "1.625rem", lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+            Sign in to Sordian
+          </h1>
+          <p style={{ fontSize: "0.9375rem", color: "var(--fg2)" }}>
             Use your GitHub or Google account. Password-based login is disabled.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {error && (
-            <div className="rounded-md border border-destructive p-3 text-sm text-destructive">
-              {error}
-            </div>
-          )}
-          <Button className="w-full" onClick={() => handleOAuth("GITHUB")}>
+          </p>
+        </div>
+
+        {error && (
+          <div
+            style={{
+              border: "1px solid var(--bad)",
+              borderRadius: "10px",
+              padding: "12px",
+              fontSize: "0.875rem",
+              color: "var(--bad)",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          <button
+            type="button"
+            className="btn pri"
+            style={{ width: "100%" }}
+            onClick={() => handleOAuth("GITHUB")}
+          >
             Continue with GitHub
-          </Button>
-          <Button variant="outline" className="w-full" onClick={() => handleOAuth("GOOGLE")}>
+          </button>
+          <button
+            type="button"
+            className="btn"
+            style={{ width: "100%" }}
+            onClick={() => handleOAuth("GOOGLE")}
+          >
             Continue with Google
-          </Button>
-        </CardContent>
-      </Card>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
