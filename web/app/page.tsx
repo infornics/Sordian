@@ -16,8 +16,7 @@ export default function Home() {
 <div className="w hero">
  <div className="intro">
   <h1 className="rise">Your rules, checked before <span className="mark">GitHub<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1 7C30 2 70 2 99 6"/></svg></span> changes</h1>
-  <div className="rise b"><p>Sordian is a gateway for private GitHub organization repositories. It checks pushes and pull request merges against your policy, and GitHub stays the canonical home of your code</p>
-  <div className="cta"><a className="btn pri" href="https://sordian.infornics.com/login">Sign up or sign in</a><a className="btn" href="#pricing">See pricing</a></div></div>
+  <div className="rise b"><p>Sordian is a gateway for private GitHub organization repositories. It checks pushes and pull request merges against your policy, and GitHub stays the canonical home of your code</p></div>
  </div>
  <div className="persp rise c"><div className="stage" id="stage">
   <div className="chrome"><i></i><i></i><i></i><span>example repository</span></div>
