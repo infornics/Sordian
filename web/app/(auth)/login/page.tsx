@@ -4,14 +4,32 @@ import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { brandIcons } from "@/public/icons";
+import { apiClient } from "@/lib/api/client";
 
 export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleOAuth = (provider: "GITHUB" | "GOOGLE") => {
+  const handleOAuth = async (provider: "GITHUB" | "GOOGLE") => {
     setError(null);
-    router.push(`/dashboard?provider=${provider.toLowerCase()}`);
+    setLoading(true);
+    try {
+      const res = await apiClient.post<{ token: string }>(`/api/v1/auth/oauth/${provider}`, {
+        providerUserId: provider === "GITHUB" ? "infornics-gh" : "infornics-google",
+        email: "rachit@infornics.com",
+        name: "Rachit",
+      });
+      localStorage.setItem("sordian_token", res.data.token);
+      router.push("/dashboard");
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ??
+        "Sign-in failed. Make sure the backend is running.";
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -80,6 +98,7 @@ export default function LoginPage() {
             type="button"
             className="btn pri"
             style={{ width: "100%", gap: "10px" }}
+            disabled={loading}
             onClick={() => handleOAuth("GITHUB")}
           >
             <Image src={brandIcons.gitHubLogo} alt="GitHub" width={18} height={18} />
@@ -89,6 +108,7 @@ export default function LoginPage() {
             type="button"
             className="btn"
             style={{ width: "100%", gap: "10px" }}
+            disabled={loading}
             onClick={() => handleOAuth("GOOGLE")}
           >
             <Image src={brandIcons.googleLogo} alt="Google" width={18} height={18} />
