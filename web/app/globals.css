@@ -3,6 +3,28 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--fg);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--fg);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--fg);
+  --color-muted: var(--surface);
+  --color-muted-foreground: var(--fg2);
+  --color-accent: var(--surface);
+  --color-accent-foreground: var(--fg);
+  --color-destructive: var(--bad);
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--accent);
+}
+
 :root{--bg:oklch(1 0 0);--surface:oklch(.975 0 0);--fg:oklch(.145 0 0);--fg2:oklch(.38 0 0);--fg3:oklch(.5 0 0);--line:oklch(.145 0 0/.1);--accent:oklch(.852 .199 91.936);--on-accent:oklch(.28 .07 57.7);--ink:oklch(.5 .11 66);--bad:oklch(.52 .21 27);--ok:oklch(.48 .12 150);--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:oklch(.145 0 0);--surface:oklch(.195 0 0);--fg:oklch(.985 0 0);--fg2:oklch(.82 0 0);--fg3:oklch(.68 0 0);--line:oklch(1 0 0/.1);--accent:oklch(.795 .184 86.047);--ink:oklch(.852 .17 91);--bad:oklch(.73 .17 23);--ok:oklch(.79 .14 152);color-scheme:dark}}
 :root[data-theme=dark]{--bg:oklch(.145 0 0);--surface:oklch(.195 0 0);--fg:oklch(.985 0 0);--fg2:oklch(.82 0 0);--fg3:oklch(.68 0 0);--line:oklch(1 0 0/.1);--accent:oklch(.795 .184 86.047);--ink:oklch(.852 .17 91);--bad:oklch(.73 .17 23);--ok:oklch(.79 .14 152);color-scheme:dark}
