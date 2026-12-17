@@ -32,12 +32,20 @@ export interface AuditLogItem {
   createdAt: string;
 }
 
+export interface GitHubInstallationAccount {
+  installationId: number;
+  login: string;
+  avatarUrl?: string | null;
+}
+
 interface GovernanceState {
   selectedInstallation: string;
   selectedRepoId: string | null;
   repositories: RepositoryItem[];
   policies: Record<string, PolicyConfig>;
   auditLogs: AuditLogItem[];
+  githubOrganizations: GitHubInstallationAccount[];
+  githubAccounts: GitHubInstallationAccount[];
   loading: boolean;
   error: string | null;
   setSelectedInstallation: (installation: string) => void;
@@ -58,6 +66,8 @@ export const useGovernanceStore = create<GovernanceState>((set, get) => ({
   repositories: [],
   policies: {},
   auditLogs: [],
+  githubOrganizations: [],
+  githubAccounts: [],
   loading: false,
   error: null,
 
@@ -71,15 +81,22 @@ export const useGovernanceStore = create<GovernanceState>((set, get) => ({
   fetchDashboardData: async () => {
     set({ loading: true, error: null });
     try {
-      const [reposRes, logsRes] = await Promise.all([
+      const [reposRes, logsRes, instRes] = await Promise.all([
         apiClient.get<RepositoryItem[]>(API_ENDPOINTS.REPOSITORIES),
         apiClient.get<AuditLogItem[]>(API_ENDPOINTS.AUDIT_LOGS),
+        apiClient
+          .get<{ organizations: GitHubInstallationAccount[]; accounts: GitHubInstallationAccount[] }>(
+            "/api/v1/github/installations"
+          )
+          .catch(() => ({ data: { organizations: [], accounts: [] } })),
       ]);
       const repositories = reposRes.data;
       const firstRepoId = repositories[0]?.id ?? null;
       set({
         repositories,
         auditLogs: logsRes.data,
+        githubOrganizations: instRes.data.organizations,
+        githubAccounts: instRes.data.accounts,
         selectedRepoId: get().selectedRepoId ?? firstRepoId,
         loading: false,
       });

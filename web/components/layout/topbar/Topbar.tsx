@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useGovernanceStore } from "@/store/useGovernanceStore";
 
 export function Topbar({
   title,
@@ -31,6 +32,8 @@ export function Topbar({
   const tone = error ? "bad" : loading ? "idle" : "ok";
   const healthLabel = error ? "Backend unreachable" : loading ? "Connecting…" : "Gateway healthy";
 
+  const { githubOrganizations, githubAccounts } = useGovernanceStore();
+
   return (
     <div className="sd-top" data-scrolled={scrolled} role="banner">
       <div className="sd-top-title">
@@ -50,7 +53,11 @@ export function Topbar({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="All Organizations">All Organizations</SelectItem>
-              <SelectItem value="infornics">infornics</SelectItem>
+              {githubOrganizations.map((org) => (
+                <SelectItem key={org.installationId} value={org.login}>
+                  {org.login}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Select defaultValue="All Accounts">
@@ -59,6 +66,11 @@ export function Topbar({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="All Accounts">All Accounts</SelectItem>
+              {githubAccounts.map((acc) => (
+                <SelectItem key={acc.installationId} value={acc.login}>
+                  {acc.login}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
