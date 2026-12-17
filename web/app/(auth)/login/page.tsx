@@ -1,153 +1,148 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Icon, Logo, Spinner } from "@/components/common";
-import { ThemeToggle } from "@/components/theme";
 import { brandIcons } from "@/public/icons";
 import { apiClient } from "@/lib/api/client";
-
-type Provider = "GITHUB" | "GOOGLE";
 
 export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [active, setActive] = useState<Provider | null>(null);
 
-  const handleOAuth = async (provider: Provider) => {
-    setError(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const state = params.get("state");
+    if (!code || (state !== "github" && state !== "google")) {
+      return;
+    }
+
     setLoading(true);
-    setActive(provider);
-    try {
-      const res = await apiClient.post<{ token: string }>(`/api/v1/auth/oauth/${provider}`, {
-        providerUserId: provider === "GITHUB" ? "infornics-gh" : "infornics-google",
-        email: "rachit@infornics.com",
-        name: "Rachit",
+    setError(null);
+    apiClient
+      .post<{ token: string }>(`/api/v1/auth/oauth/${state}/callback`, {
+        code,
+        redirectUri: `${window.location.origin}/login`,
+      })
+      .then((res) => {
+        localStorage.setItem("sordian_token", res.data.token);
+        router.replace("/dashboard");
+      })
+      .catch((err: unknown) => {
+        const msg =
+          (err as { response?: { data?: { error?: string } } })?.response?.data?.error ??
+          "OAuth sign-in failed.";
+        setError(msg);
+        setLoading(false);
       });
-      localStorage.setItem("sordian_token", res.data.token);
-      router.push("/dashboard");
-    } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ??
-        "Sign-in failed. Make sure the backend is running.";
-      setError(msg);
-    } finally {
-      setLoading(false);
-      setActive(null);
+  }, [router]);
+
+  const handleOAuth = (provider: "GITHUB" | "GOOGLE") => {
+    setError(null);
+    const redirectUri = encodeURIComponent(`${window.location.origin}/login`);
+    if (provider === "GITHUB") {
+      const clientId = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
+      if (!clientId) {
+        setError("Missing NEXT_PUBLIC_GITHUB_CLIENT_ID in web/.env");
+        return;
+      }
+      window.location.href = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=read:user%20user:email&state=github`;
+    } else {
+      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+      if (!clientId) {
+        setError("Missing NEXT_PUBLIC_GOOGLE_CLIENT_ID in web/.env");
+        return;
+      }
+      window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=openid%20email%20profile&state=google`;
     }
   };
 
   return (
-    <div className="sd-auth">
-      <section className="sd-auth-art" aria-label="About Sordian">
-        <Link href="/" className="sd-brand">
-          <Logo />
-          Sordian
-        </Link>
-
-        <div style={{ display: "grid", gap: 28 }}>
-          <h2>Every push checked before it reaches GitHub.</h2>
-          <ul className="sd-auth-points">
-            <li>
-              <Icon name="check" size={18} />
-              Protected branches, force-push and deletion rules enforced at the gateway.
-            </li>
-            <li>
-              <Icon name="check" size={18} />
-              Pull requests merge only with eligible, current approvals.
-            </li>
-            <li>
-              <Icon name="check" size={18} />
-              GitHub stays the canonical repository. Nothing to migrate.
-            </li>
-          </ul>
-        </div>
-
-        <div className="sd-verdicts" aria-hidden="true">
-          <div className="sd-verdict-row" data-ok="true">
-            <code>git push origin feature/refunds</code>
-            <b>Accepted</b>
-          </div>
-          <div className="sd-verdict-row" data-ok="false">
-            <code>git push origin main</code>
-            <b>Rejected</b>
-          </div>
-          <div className="sd-verdict-row" data-ok="false">
-            <code>git push --force origin feature/refunds</code>
-            <b>Rejected</b>
-          </div>
-        </div>
-      </section>
-
-      <main className="sd-auth-form">
-        <div className="sd-auth-top">
-          <Link href="/" className="sd-linkbtn" style={{ width: "auto", paddingInline: 10 }}>
-            <Icon name="arrow" style={{ transform: "scaleX(-1)" }} />
-            Home
-          </Link>
-          <ThemeToggle />
-        </div>
-
-        <div className="sd-auth-card sd-rise">
-          <div style={{ display: "grid", gap: 10 }}>
-            <span className="sd-chip" data-tone="accent" style={{ justifySelf: "start" }}>
-              OAuth-only access
-            </span>
-            <h1>Sign in to Sordian</h1>
-            <p style={{ fontSize: "0.9375rem" }}>
-              Use your GitHub or Google account. Password-based login is disabled.
-            </p>
-          </div>
-
-          {error && (
-            <div className="sd-callout" data-tone="bad" role="alert">
-              <Icon name="alert" />
-              <div className="sd-callout-body">{error}</div>
-            </div>
-          )}
-
-          <div style={{ display: "grid", gap: 12 }}>
-            <button
-              type="button"
-              className="btn pri"
-              style={{ width: "100%", gap: 10, minHeight: 52, borderRadius: 14 }}
-              disabled={loading}
-              aria-busy={active === "GITHUB"}
-              onClick={() => handleOAuth("GITHUB")}
-            >
-              {active === "GITHUB" ? (
-                <Spinner />
-              ) : (
-                <Image src={brandIcons.gitHubLogo} alt="" width={18} height={18} />
-              )}
-              {active === "GITHUB" ? "Signing in…" : "Continue with GitHub"}
-            </button>
-            <button
-              type="button"
-              className="btn"
-              style={{ width: "100%", gap: 10, minHeight: 52, borderRadius: 14 }}
-              disabled={loading}
-              aria-busy={active === "GOOGLE"}
-              onClick={() => handleOAuth("GOOGLE")}
-            >
-              {active === "GOOGLE" ? (
-                <Spinner />
-              ) : (
-                <Image src={brandIcons.googleLogo} alt="" width={18} height={18} />
-              )}
-              {active === "GOOGLE" ? "Signing in…" : "Continue with Google"}
-            </button>
-          </div>
-
-          <p className="sd-faint" style={{ fontSize: "0.8125rem", textAlign: "center" }}>
-            <Icon name="lock" size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-            No passwords involved. GitHub or Google handles sign-in.
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "24px",
+        background: "var(--bg)",
+        color: "var(--fg)",
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "420px",
+          background: "var(--surface)",
+          border: "1px solid var(--line)",
+          borderRadius: "20px",
+          padding: "32px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "20px",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px", textAlign: "center" }}>
+          <span
+            style={{
+              alignSelf: "center",
+              fontSize: "0.75rem",
+              fontWeight: 500,
+              padding: "4px 10px",
+              borderRadius: "999px",
+              border: "1px solid var(--line)",
+              color: "var(--fg2)",
+            }}
+          >
+            OAuth-Only Access
+          </span>
+          <h1 style={{ fontSize: "1.625rem", lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+            Sign in to Sordian
+          </h1>
+          <p style={{ fontSize: "0.9375rem", color: "var(--fg2)" }}>
+            Use your GitHub or Google account. Password-based login is disabled.
           </p>
         </div>
-      </main>
+
+        {error && (
+          <div
+            style={{
+              border: "1px solid var(--bad)",
+              borderRadius: "10px",
+              padding: "12px",
+              fontSize: "0.875rem",
+              color: "var(--bad)",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          <button
+            type="button"
+            className="btn pri"
+            style={{ width: "100%", gap: "10px" }}
+            disabled={loading}
+            onClick={() => handleOAuth("GITHUB")}
+          >
+            <Image src={brandIcons.gitHubLogo} alt="GitHub" width={18} height={18} />
+            {loading ? "Signing in..." : "Continue with GitHub"}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            style={{ width: "100%", gap: "10px" }}
+            disabled={loading}
+            onClick={() => handleOAuth("GOOGLE")}
+          >
+            <Image src={brandIcons.googleLogo} alt="Google" width={18} height={18} />
+            Continue with Google
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
