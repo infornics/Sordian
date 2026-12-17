@@ -34,6 +34,7 @@ export function RepositorySetupWizard() {
   const [installationId, setInstallationId] = useState("");
   const [enrolling, setEnrolling] = useState(false);
   const [enrollError, setEnrollError] = useState<string | null>(null);
+  const [repoSearch, setRepoSearch] = useState("");
 
   const selectedRepo = repositories.find((r) => r.id === selectedRepoId) ?? repositories[0];
 
@@ -145,11 +146,20 @@ export function RepositorySetupWizard() {
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <section className="sd-card sd-rise" style={{ ["--i" as string]: 5 }} aria-labelledby="repo-list">
-            <div className="sd-card-pad" style={{ paddingBottom: 8 }}>
-              <h2 id="repo-list">Your repositories</h2>
+            <div className="sd-card-pad space-y-3" style={{ paddingBottom: 12 }}>
+              <h2 id="repo-list">Connected repositories</h2>
+              <Input
+                placeholder="Search repositories..."
+                value={repoSearch}
+                onChange={(e) => setRepoSearch(e.target.value)}
+              />
             </div>
             <div className="sd-list">
-              {repositories.map((repo) => (
+              {repositories
+                .filter((repo) =>
+                  `${repo.org}/${repo.name}`.toLowerCase().includes(repoSearch.toLowerCase())
+                )
+                .map((repo) => (
                 <button
                   key={repo.id}
                   type="button"
