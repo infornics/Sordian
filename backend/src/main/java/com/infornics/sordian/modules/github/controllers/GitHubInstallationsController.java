@@ -74,16 +74,23 @@ public class GitHubInstallationsController {
                 if (repos != null && repos.isArray()) {
                     for (JsonNode r : repos) {
                         long githubRepoId = r.path("id").asLong();
-                        if (gitRepositoryRepository.findByGithubRepoId(githubRepoId).isEmpty()) {
+                        String repoName = r.path("name").asText();
+                        var existingById = gitRepositoryRepository.findByGithubRepoId(githubRepoId);
+                        var existingByName = gitRepositoryRepository.findByOrganizationSlugAndName(orgSlug, repoName);
+                        if (existingById.isEmpty() && existingByName.isEmpty()) {
                             gitRepositoryRepository.save(Repository.builder()
                                     .id(UUID.randomUUID())
                                     .organization(org)
                                     .githubRepoId(githubRepoId)
-                                    .name(r.path("name").asText())
+                                    .name(repoName)
                                     .defaultBranch(r.path("default_branch").asText("main"))
                                     .isActive(true)
                                     .build());
                             synced++;
+                        } else if (existingByName.isPresent() && !existingByName.get().getGithubRepoId().equals(githubRepoId)) {
+                            Repository existing = existingByName.get();
+                            existing.setGithubRepoId(githubRepoId);
+                            gitRepositoryRepository.save(existing);
                         }
                     }
                 }
