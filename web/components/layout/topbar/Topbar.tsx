@@ -73,6 +73,14 @@ export function Topbar({
               ))}
             </SelectContent>
           </Select>
+          <a
+            href="https://github.com/apps/sordian-by-infornics/installations/new"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center justify-center rounded-md border border-border px-3 text-xs font-medium hover:bg-muted"
+          >
+            Configure
+          </a>
         </div>
         <ThemeToggle />
         <Button
