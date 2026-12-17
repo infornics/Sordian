@@ -81,6 +81,7 @@ export const useGovernanceStore = create<GovernanceState>((set, get) => ({
   fetchDashboardData: async () => {
     set({ loading: true, error: null });
     try {
+      await apiClient.post("/api/v1/github/sync").catch(() => {});
       const [reposRes, logsRes, instRes] = await Promise.all([
         apiClient.get<RepositoryItem[]>(API_ENDPOINTS.REPOSITORIES),
         apiClient.get<AuditLogItem[]>(API_ENDPOINTS.AUDIT_LOGS),
