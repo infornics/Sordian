@@ -44,6 +44,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     return (
       <div className="sd-app" style={{ minHeight: "100dvh", display: "grid", placeItems: "center" }}>
         <span className="sd-spin" role="status" aria-label="Loading" />
+        <div style={{ display: "none" }}>{children}</div>
       </div>
     );
   }
