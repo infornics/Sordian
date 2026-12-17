@@ -2,32 +2,18 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
+import { NAV_ITEMS } from "@/components/layout/nav";
+import { Sidebar } from "@/components/layout/sidebar/Sidebar";
+import { TabBar } from "@/components/layout/tabbar/TabBar";
+import { Topbar } from "@/components/layout/topbar/Topbar";
 import { useGovernanceStore } from "@/store/useGovernanceStore";
-
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Setup Wizard" },
-  { href: "/policies", label: "Policy Editor" },
-  { href: "/audit", label: "Audit Log" },
-  { href: "/team", label: "Team & Tokens" },
-  { href: "/billing", label: "Billing" },
-];
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
-  const { selectedInstallation, setSelectedInstallation, fetchDashboardData, error } =
+  const [scrolled, setScrolled] = useState(false);
+  const { selectedInstallation, setSelectedInstallation, fetchDashboardData, error, loading } =
     useGovernanceStore();
 
   useEffect(() => {
@@ -40,54 +26,55 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     void fetchDashboardData();
   }, [fetchDashboardData, router]);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const signOut = () => {
+    try {
+      localStorage.removeItem("sordian_token");
+    } catch {}
+    router.replace("/login");
+  };
+
   if (!authorized) {
-    return null;
+    return (
+      <div className="sd-app" style={{ minHeight: "100dvh", display: "grid", placeItems: "center" }}>
+        <span className="sd-spin" role="status" aria-label="Loading" />
+      </div>
+    );
   }
 
+  const current = NAV_ITEMS.find((i) => pathname === i.href || pathname.startsWith(`${i.href}/`));
+
   return (
-    <div className="min-h-screen bg-background text-foreground p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-2xl">Sordian Governance Gateway</CardTitle>
-            <div className="flex items-center gap-3">
-              <Badge
-                variant={error ? "destructive" : "outline"}
-                className={error ? "" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"}
-              >
-                {error ? "Backend Unreachable" : "Gateway Healthy"}
-              </Badge>
-              <Select
-                value={selectedInstallation}
-                onValueChange={(v) => v && setSelectedInstallation(v)}
-              >
-                <SelectTrigger className="w-[220px]">
-                  <SelectValue placeholder="Select App" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Sordian by Infornics">Sordian by Infornics</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </CardHeader>
-        </Card>
+    <div className="sd-app sd-shell">
+      <a href="#main" className="sd-skip">
+        Skip to content
+      </a>
 
-        <div className="flex items-center gap-2">
-          {NAV_ITEMS.map((item) => (
-            <Button
-              key={item.href}
-              variant={pathname === item.href ? "default" : "outline"}
-              onClick={() => router.push(item.href)}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </div>
+      <Sidebar current={current?.href} onSignOut={signOut} />
 
-        <Separator />
-
-        {children}
+      <div className="sd-col">
+        <Topbar
+          title={current?.label ?? "Sordian"}
+          scrolled={scrolled}
+          error={error}
+          loading={loading}
+          selectedInstallation={selectedInstallation}
+          onInstallationChange={setSelectedInstallation}
+          onRefresh={() => void fetchDashboardData()}
+          onSignOut={signOut}
+        />
+        <main id="main" className="sd-main">
+          <div className="sd-page">{children}</div>
+        </main>
       </div>
+
+      <TabBar current={current?.href} />
     </div>
   );
 }
