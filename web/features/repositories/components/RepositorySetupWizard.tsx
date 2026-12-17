@@ -97,12 +97,7 @@ export function RepositorySetupWizard() {
     <>
       <PageHeader
         title="Repositories"
-        description="Enroll a repository, then route its Git pushes through Sordian so your rules apply."
-        actions={
-          <Button onClick={() => setOpen(true)}>
-            <Icon name="plus" /> Enroll repository
-          </Button>
-        }
+        description="Repositories synced from your Sordian GitHub App installation."
       />
 
       {error && <ErrorBanner message={error} onRetry={() => void fetchDashboardData()} />}
