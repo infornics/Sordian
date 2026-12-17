@@ -6,13 +6,21 @@ import { NAV_ITEMS } from "@/components/layout/nav";
 import { Sidebar } from "@/components/layout/sidebar/Sidebar";
 import { TabBar } from "@/components/layout/tabbar/TabBar";
 import { Topbar } from "@/components/layout/topbar/Topbar";
+import { apiClient } from "@/lib/api/client";
 import { useGovernanceStore } from "@/store/useGovernanceStore";
+
+export interface AuthUser {
+  name: string;
+  email: string;
+  avatarUrl?: string | null;
+}
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const { selectedInstallation, setSelectedInstallation, fetchDashboardData, error, loading } =
     useGovernanceStore();
 
@@ -24,6 +32,12 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     }
     setAuthorized(true);
     void fetchDashboardData();
+    apiClient
+      .get<AuthUser>("/api/v1/auth/me", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => setUser(res.data))
+      .catch(() => {});
   }, [fetchDashboardData, router]);
 
   useEffect(() => {
@@ -57,7 +71,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
 
-      <Sidebar current={current?.href} onSignOut={signOut} />
+      <Sidebar current={current?.href} user={user} onSignOut={signOut} />
 
       <div className="sd-col">
         <Topbar
