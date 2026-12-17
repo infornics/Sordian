@@ -40,16 +40,25 @@ export function Topbar({
         <span className="sd-crumb">{title}</span>
       </div>
       <div className="sd-top-acts">
-        <div className="sd-only-desktop">
+        <div className="sd-only-desktop" style={{ display: "flex", gap: "8px" }}>
           <Select
             value={selectedInstallation}
             onValueChange={(v) => v && onInstallationChange(v)}
           >
-            <SelectTrigger className="w-[220px]" aria-label="GitHub App installation">
-              <SelectValue placeholder="Select App" />
+            <SelectTrigger className="w-[180px]" aria-label="Organizations">
+              <SelectValue placeholder="Organizations" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Sordian by Infornics">Sordian by Infornics</SelectItem>
+              <SelectItem value="All Organizations">All Organizations</SelectItem>
+              <SelectItem value="infornics">infornics</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select defaultValue="All Accounts">
+            <SelectTrigger className="w-[170px]" aria-label="Accounts">
+              <SelectValue placeholder="Accounts" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All Accounts">All Accounts</SelectItem>
             </SelectContent>
           </Select>
         </div>
