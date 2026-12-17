@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  Activity01Icon,
   AlertCircleIcon,
   ArrowRight01Icon,
   CheckmarkCircle01Icon,
@@ -8,7 +9,6 @@ import {
   Folder01Icon,
   Key01Icon,
   Logout01Icon,
-  Menu01Icon,
   Moon01Icon,
   PlusSignIcon,
   Search01Icon,
@@ -21,7 +21,7 @@ import type { SVGProps } from "react";
 const HUGE_ICONS = {
   repos: Folder01Icon,
   shield: Shield01Icon,
-  log: Menu01Icon,
+  log: Activity01Icon,
   users: UserGroupIcon,
   card: CreditCardIcon,
   sun: Sun01Icon,
