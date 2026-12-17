@@ -40,17 +40,6 @@ export function Topbar({
         <span className="sd-crumb">{title}</span>
       </div>
       <div className="sd-top-acts">
-        <button
-          type="button"
-          className="sd-pill-btn"
-          data-tone={tone}
-          onClick={onRefresh}
-          title={error ? "Click to retry" : "Click to refresh"}
-          aria-label={`${healthLabel}. Refresh`}
-        >
-          <span className="sd-dot" aria-hidden="true" />
-          <span className="sd-only-desktop">{healthLabel}</span>
-        </button>
         <div className="sd-only-desktop">
           <Select
             value={selectedInstallation}
